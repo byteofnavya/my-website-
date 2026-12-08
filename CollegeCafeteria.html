@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canteen 101 – College Cafeteria</title>
+<meta name="claude:search" content="A college cafeteria website with today's menu, category filters, a simple order cart with total price, opening hours, weekly specials and a feedback box. Colourful, student-friendly canteen page, similar to a mess or food court site.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#fff8ec;--surface:#ffffff;--text:#2a1f14;--muted:#6f6254;--brand:#1f6f5c;--brand-ink:#ffffff;--hot:#e8452c;--sun:#ffc83d;--line:#eadfca;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17130e;--surface:#241e16;--text:#f6ead8;--muted:#b7a791;--brand:#3fbf9f;--brand-ink:#0d1f1a;--hot:#ff6a4f;--sun:#ffc83d;--line:#3a3023}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17130e;--surface:#241e16;--text:#f6ead8;--muted:#b7a791;--brand:#3fbf9f;--brand-ink:#0d1f1a;--hot:#ff6a4f;--sun:#ffc83d;--line:#3a3023}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:2px solid var(--text);z-index:5}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;flex-wrap:wrap}
+.logo{font-family:Georgia,serif;font-weight:700;font-size:1.3rem;text-decoration:none}
+nav{display:flex;gap:14px;font-size:.95rem;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hot)}
+.hero{padding:44px 0 36px}
+.hero h1{font-size:clamp(2.2rem,8vw,4rem);max-width:12ch}
+.hero p{max-width:46ch;color:var(--muted);font-size:1.1rem}
+.status{display:inline-block;background:var(--sun);color:#2a1f14;border-radius:99px;padding:4px 14px;font-weight:700;font-size:.9rem;margin-bottom:14px}
+.btn{display:inline-block;background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--text);border:2px solid var(--text)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+section{padding:34px 0;border-top:1px solid var(--line)}
+section h2{font-size:1.9rem;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:2px solid var(--text);background:transparent;color:var(--text);border-radius:99px;padding:6px 16px;font:inherit;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.layout{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:820px){.layout{grid-template-columns:1.7fr 1fr}}
+.menu{display:grid;gap:12px}
+.item{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.emoji{font-size:2rem;width:52px;height:52px;display:grid;place-items:center;background:var(--bg);border-radius:12px;flex:none}
+.item .info{flex:1;min-width:0}
+.item h3{font-size:1.05rem;font-family:inherit}
+.item small{color:var(--muted)}
+.price{font-weight:700;white-space:nowrap}
+.veg,.nonveg{display:inline-block;width:12px;height:12px;border:2px solid;border-radius:2px;margin-right:6px;position:relative;top:1px}
+.veg{border-color:#2e9b4f}.nonveg{border-color:var(--hot)}
+.add{background:var(--hot);color:#fff;border:0;border-radius:10px;width:38px;height:38px;font-size:1.3rem;font-weight:700;cursor:pointer;flex:none}
+.cart{background:var(--surface);border:2px solid var(--text);border-radius:14px;padding:16px;align-self:start}
+@media(min-width:820px){.cart{position:sticky;top:calc(70px + env(safe-area-inset-top,0px))}}
+.cart h3{font-size:1.3rem;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.qty button{border:1px solid var(--text);background:transparent;color:var(--text);border-radius:6px;width:26px;height:26px;cursor:pointer;font-weight:700}
+.qty span{display:inline-block;min-width:22px;text-align:center}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;margin:12px 0}
+.empty{color:var(--muted)}
+.token{margin-top:12px;background:var(--sun);color:#2a1f14;border-radius:10px;padding:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.day b{display:block;font-family:Georgia,serif}
+.day.today{border:2px solid var(--hot)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden}
+td{padding:10px 14px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700}
+.fb{display:grid;gap:10px;max-width:480px}
+input,textarea,select{font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);width:100%}
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:0;font-size:1.8rem;cursor:pointer;color:var(--line);padding:0}
+.stars button.on{color:var(--sun)}
+.thanks{background:var(--brand);color:var(--brand-ink);padding:12px;border-radius:10px;font-weight:700}
+footer{border-top:2px solid var(--text);padding:22px 0;color:var(--muted);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo" href="#top">🍛 Canteen 101</a>
+  <nav><a href="#menu">Menu</a><a href="#specials">Weekly specials</a><a href="#timings">Timings</a><a href="#feedback">Feedback</a></nav>
+</div></header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <span class="status" id="status">Checking…</span>
+    <h1>Hot food between your lectures.</h1>
+    <p>Pick your meal from today’s menu, add it to your tray and collect it with a token number. No long queues, no empty stomach in the 2 pm class.</p>
+    <p><a class="btn" href="#menu">See today’s menu</a> <a class="btn alt" href="#timings">Opening hours</a></p>
+  </div>
+
+  <section id="menu">
+    <h2>Today’s menu</h2>
+    <p class="sub">Tap + to add an item. Prices are student rates.</p>
+    <div class="chips" id="chips"></div>
+    <div class="layout">
+      <div class="menu" id="menuList"></div>
+      <aside class="cart" aria-live="polite">
+        <h3>Your tray</h3>
+        <div id="cartItems"></div>
+        <div class="total"><span>Total</span><span id="total">₹0</span></div>
+        <button class="btn" id="place" style="width:100%">Place order</button>
+        <div id="tokenBox"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="specials">
+    <h2>Weekly specials</h2>
+    <p class="sub">One special dish every day. Today’s is highlighted.</p>
+    <div class="grid" id="specialGrid"></div>
+  </section>
+
+  <section id="timings">
+    <h2>Opening hours</h2>
+    <p class="sub">Located behind the Main Library, ground floor.</p>
+    <table>
+      <tr><td>Breakfast</td><td>8:00 am – 10:30 am</td></tr>
+      <tr><td>Lunch</td><td>12:00 pm – 3:00 pm</td></tr>
+      <tr><td>Evening snacks</td><td>4:00 pm – 6:30 pm</td></tr>
+      <tr><td>Sunday</td><td>Closed</td></tr>
+    </table>
+  </section>
+
+  <section id="feedback">
+    <h2>Tell us how the food was</h2>
+    <p class="sub">Your feedback goes to the canteen committee.</p>
+    <div class="fb" id="fbBox">
+      <input id="fbName" placeholder="Your name (optional)" aria-label="Your name">
+      <select id="fbMeal" aria-label="Meal"><option>Breakfast</option><option>Lunch</option><option>Snacks</option></select>
+      <div class="stars" id="stars" role="group" aria-label="Rating"></div>
+      <textarea id="fbText" rows="3" placeholder="What was good? What can be better?" aria-label="Feedback"></textarea>
+      <button class="btn" id="fbSend">Send feedback</button>
+      <div id="fbMsg"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Canteen 101 · College Cafeteria · Made for a PBL project</div></footer>
+
+<script>
+var MENU=[
+ {n:"Masala Dosa",c:"Breakfast",p:40,v:1,e:"🥞",d:"Crispy dosa, potato filling, sambar"},
+ {n:"Poha",c:"Breakfast",p:25,v:1,e:"🍚",d:"Light, with peanuts and lemon"},
+ {n:"Aloo Paratha",c:"Breakfast",p:35,v:1,e:"🫓",d:"Two parathas with curd"},
+ {n:"Veg Thali",c:"Lunch",p:70,v:1,e:"🍛",d:"Dal, sabzi, rice, 3 rotis, salad"},
+ {n:"Rajma Chawal",c:"Lunch",p:55,v:1,e:"🫘",d:"Home-style rajma with rice"},
+ {n:"Chicken Biryani",c:"Lunch",p:95,v:0,e:"🍗",d:"Spiced rice with raita"},
+ {n:"Egg Curry Meal",c:"Lunch",p:75,v:0,e:"🥚",d:"Egg curry, rice, 2 rotis"},
+ {n:"Samosa (2 pc)",c:"Snacks",p:20,v:1,e:"🥟",d:"With green chutney"},
+ {n:"Veg Sandwich",c:"Snacks",p:35,v:1,e:"🥪",d:"Grilled, with ketchup"},
+ {n:"Maggi",c:"Snacks",p:30,v:1,e:"🍜",d:"Masala style"},
+ {n:"Masala Chai",c:"Drinks",p:10,v:1,e:"☕",d:"Fresh, cutting size"},
+ {n:"Cold Coffee",c:"Drinks",p:40,v:1,e:"🧋",d:"Thick and chilled"},
+ {n:"Lassi",c:"Drinks",p:30,v:1,e:"🥛",d:"Sweet, in a steel glass"}
+];
+var SPECIALS=[["Mon","Chole Bhature"],["Tue","Paneer Fried Rice"],["Wed","Pav Bhaji"],["Thu","Chicken Curry Meal"],["Fri","Veg Biryani"],["Sat","Pasta Day"]];
+var cats=["All"].concat(Array.from(new Set(MENU.map(function(m){return m.c}))));
+var active="All",cart={};
+
+function $(id){return document.getElementById(id)}
+function renderChips(){
+  $("chips").innerHTML="";
+  cats.forEach(function(c){
+    var b=document.createElement("button");b.className="chip";b.textContent=c;
+    b.setAttribute("aria-pressed",c===active);
+    b.onclick=function(){active=c;renderChips();renderMenu()};
+    $("chips").appendChild(b);
+  });
+}
+function renderMenu(){
+  var list=$("menuList");list.innerHTML="";
+  MENU.forEach(function(m,i){
+    if(active!=="All"&&m.c!==active)return;
+    var d=document.createElement("div");d.className="item";
+    d.innerHTML='<div class="emoji">'+m.e+'</div><div class="info"><h3><span class="'+(m.v?"veg":"nonveg")+'" title="'+(m.v?"Veg":"Non-veg")+'"></span>'+m.n+'</h3><small>'+m.d+'</small></div><div class="price">₹'+m.p+'</div>';
+    var b=document.createElement("button");b.className="add";b.textContent="+";b.setAttribute("aria-label","Add "+m.n);
+    b.onclick=function(){cart[i]=(cart[i]||0)+1;$("tokenBox").innerHTML="";renderCart()};
+    d.appendChild(b);list.appendChild(d);
+  });
+}
+function renderCart(){
+  var box=$("cartItems"),t=0,keys=Object.keys(cart);
+  box.innerHTML="";
+  if(!keys.length){box.innerHTML='<p class="empty">Your tray is empty. Add something tasty.</p>'}
+  keys.forEach(function(k){
+    var m=MENU[k],q=cart[k];t+=m.p*q;
+    var r=document.createElement("div");r.className="row";
+    r.innerHTML='<span>'+m.n+'</span>';
+    var qd=document.createElement("span");qd.className="qty";
+    var minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Remove one "+m.n);
+    var plus=document.createElement("button");plus.textContent="+";plus.setAttribute("aria-label","Add one "+m.n);
+    var s=document.createElement("span");s.textContent=q;
+    minus.onclick=function(){cart[k]--;if(cart[k]<=0)delete cart[k];renderCart()};
+    plus.onclick=function(){cart[k]++;renderCart()};
+    qd.appendChild(minus);qd.appendChild(s);qd.appendChild(plus);r.appendChild(qd);box.appendChild(r);
+  });
+  $("total").textContent="₹"+t;
+}
+$("place").onclick=function(){
+  if(!Object.keys(cart).length){$("tokenBox").innerHTML='<div class="empty" style="margin-top:10px">Add at least one item first.</div>';return}
+  var tok=Math.floor(100+Math.random()*900);
+  $("tokenBox").innerHTML='<div class="token">Order placed! Your token is #'+tok+'. Pay at the counter and collect in about 10 minutes.</div>';
+  cart={};renderCart();
+};
+
+// specials
+var dow=new Date().getDay();
+SPECIALS.forEach(function(s,i){
+  var d=document.createElement("div");d.className="day"+((i+1)===dow?" today":"");
+  d.innerHTML='<b>'+s[0]+'</b>'+s[1];$("specialGrid").appendChild(d);
+});
+
+// open/closed status
+(function(){
+  var n=new Date(),h=n.getHours()+n.getMinutes()/60,open=false;
+  if(n.getDay()!==0){open=(h>=8&&h<10.5)||(h>=12&&h<15)||(h>=16&&h<18.5)}
+  var st=$("status");
+  st.textContent=open?"We’re open now":"Closed right now – see timings";
+})();
+
+// feedback
+var rating=0,stars=$("stars");
+for(var i=1;i<=5;i++){(function(v){
+  var b=document.createElement("button");b.textContent="★";b.setAttribute("aria-label",v+" star");
+  b.onclick=function(){rating=v;Array.prototype.forEach.call(stars.children,function(x,j){x.className=j<v?"on":""})};
+  stars.appendChild(b);
+})(i)}
+$("fbSend").onclick=function(){
+  var m=$("fbMsg");
+  if(!rating){m.innerHTML='<p class="empty">Please choose a star rating first.</p>';return}
+  var nm=$("fbName").value.trim();
+  m.innerHTML='<div class="thanks">Thank you'+(nm?', '+nm.replace(/[<>&]/g,""):"")+'! Your feedback was recorded.</div>';
+  $("fbText").value="";
+};
+
+renderChips();renderMenu();renderCart();
+</script>
+</body>
+</html>
